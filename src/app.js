@@ -5,6 +5,7 @@ const rateLimit = require('express-rate-limit');
 const config = require('./config/env');
 const logger = require('./utils/logger');
 const { errorHandler } = require('./middleware/errorHandler');
+const { swaggerUi, specs } = require('./config/swagger');
 
 // Импорт маршрутов
 const userRoutes = require('./modules/users/user.routes');
@@ -51,6 +52,58 @@ app.use((req, res, next) => {
 app.use('/api/v1/auth', userRoutes);
 app.use('/api/v1/todos', todoRoutes);
 
+// Swagger документация
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs, {
+  explorer: true,
+  customCss: '.swagger-ui .topbar { display: none }',
+  customSiteTitle: 'TODO Service API Documentation'
+}));
+
+/**
+ * @swagger
+ * /:
+ *   get:
+ *     summary: Информация о сервисе
+ *     tags: [General]
+ *     responses:
+ *       200:
+ *         description: Информация о API сервиса
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: "success"
+ *                 message:
+ *                   type: string
+ *                   example: "TODO Service API"
+ *                 version:
+ *                   type: string
+ *                   example: "1.0.0"
+ *                 endpoints:
+ *                   type: object
+ *                   properties:
+ *                     auth:
+ *                       type: string
+ *                       example: "/api/v1/auth"
+ *                     todos:
+ *                       type: string
+ *                       example: "/api/v1/todos"
+ *                     docs:
+ *                       type: string
+ *                       example: "/api-docs"
+ *                 documentation:
+ *                   type: object
+ *                   properties:
+ *                     swagger:
+ *                       type: string
+ *                       example: "/api-docs"
+ *                     description:
+ *                       type: string
+ *                       example: "Интерактивная документация API доступна по ссылке выше"
+ */
 // Корневой маршрут
 app.get('/', (req, res) => {
   res.json({
@@ -59,11 +112,44 @@ app.get('/', (req, res) => {
     version: '1.0.0',
     endpoints: {
       auth: '/api/v1/auth',
-      todos: '/api/v1/todos'
+      todos: '/api/v1/todos',
+      docs: '/api-docs'
+    },
+    documentation: {
+      swagger: '/api-docs',
+      description: 'Интерактивная документация API доступна по ссылке выше'
     }
   });
 });
 
+/**
+ * @swagger
+ * /health:
+ *   get:
+ *     summary: Проверка здоровья сервиса
+ *     tags: [General]
+ *     responses:
+ *       200:
+ *         description: Сервис работает нормально
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: "success"
+ *                 message:
+ *                   type: string
+ *                   example: "Service is healthy"
+ *                 timestamp:
+ *                   type: string
+ *                   format: date-time
+ *                   example: "2025-09-16T10:30:00.000Z"
+ *                 uptime:
+ *                   type: number
+ *                   example: 3600.5
+ */
 // Маршрут для проверки здоровья сервиса
 app.get('/health', (req, res) => {
   res.json({

@@ -386,6 +386,29 @@ CMD ["npm", "start"]
 - Пишите тесты для всех публичных методов
 - Используйте осмысленные имена переменных и функций
 
+## 📚 Документация API
+
+### Swagger UI
+Интерактивная документация API доступна по адресу: **http://localhost:3000/api-docs**
+
+### Основные endpoints
+- **API Info**: `GET /` - информация о сервисе
+- **Health Check**: `GET /health` - проверка состояния сервиса
+- **Документация**: `GET /api-docs` - Swagger UI
+
+### Аутентификация
+- **Регистрация**: `POST /api/v1/auth/register`
+- **Вход**: `POST /api/v1/auth/login`
+- **Профиль**: `GET /api/v1/auth/profile`
+
+### Управление задачами
+- **Список задач**: `GET /api/v1/todos`
+- **Создать задачу**: `POST /api/v1/todos`
+- **Получить задачу**: `GET /api/v1/todos/:id`
+- **Обновить задачу**: `PUT /api/v1/todos/:id`
+- **Завершить задачу**: `PATCH /api/v1/todos/:id/complete`
+- **Удалить задачу**: `DELETE /api/v1/todos/:id`
+
 ## 📝 Лицензия
 
 MIT License

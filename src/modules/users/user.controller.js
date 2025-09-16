@@ -1,7 +1,99 @@
 const UserService = require('./user.service');
 const { generateToken } = require('../../middleware/auth');
 
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     RegisterRequest:
+ *       type: object
+ *       required:
+ *         - username
+ *         - email
+ *         - password
+ *       properties:
+ *         username:
+ *           type: string
+ *           description: Имя пользователя
+ *           example: "john_doe"
+ *         email:
+ *           type: string
+ *           format: email
+ *           description: Email пользователя
+ *           example: "john@example.com"
+ *         password:
+ *           type: string
+ *           minLength: 6
+ *           description: Пароль пользователя
+ *           example: "password123"
+ *     LoginRequest:
+ *       type: object
+ *       required:
+ *         - email
+ *         - password
+ *       properties:
+ *         email:
+ *           type: string
+ *           format: email
+ *           description: Email пользователя
+ *           example: "john@example.com"
+ *         password:
+ *           type: string
+ *           description: Пароль пользователя
+ *           example: "password123"
+ *     AuthResponse:
+ *       type: object
+ *       properties:
+ *         status:
+ *           type: string
+ *           example: "success"
+ *         message:
+ *           type: string
+ *           example: "Пользователь успешно зарегистрирован"
+ *         data:
+ *           type: object
+ *           properties:
+ *             user:
+ *               $ref: '#/components/schemas/User'
+ *             token:
+ *               type: string
+ *               description: JWT токен для аутентификации
+ *               example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+ */
+
 const UserController = {
+  /**
+   * @swagger
+   * /api/v1/auth/register:
+   *   post:
+   *     summary: Регистрация нового пользователя
+   *     tags: [Authentication]
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             $ref: '#/components/schemas/RegisterRequest'
+   *     responses:
+   *       201:
+   *         description: Пользователь успешно зарегистрирован
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/AuthResponse'
+   *       400:
+   *         description: Ошибка валидации
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   *       409:
+   *         description: Пользователь уже существует
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   */
   // Регистрация
   async register(req, res, next) {
     try {
@@ -26,6 +118,38 @@ const UserController = {
     }
   },
 
+  /**
+   * @swagger
+   * /api/v1/auth/login:
+   *   post:
+   *     summary: Вход в систему
+   *     tags: [Authentication]
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             $ref: '#/components/schemas/LoginRequest'
+   *     responses:
+   *       200:
+   *         description: Успешный вход в систему
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/AuthResponse'
+   *       401:
+   *         description: Неверные учетные данные
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   *       400:
+   *         description: Ошибка валидации
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   */
   // Вход в систему
   async login(req, res, next) {
     try {
@@ -51,6 +175,37 @@ const UserController = {
     }
   },
 
+  /**
+   * @swagger
+   * /api/v1/auth/profile:
+   *   get:
+   *     summary: Получить профиль пользователя
+   *     tags: [Authentication]
+   *     security:
+   *       - bearerAuth: []
+   *     responses:
+   *       200:
+   *         description: Профиль пользователя
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 status:
+   *                   type: string
+   *                   example: "success"
+   *                 data:
+   *                   type: object
+   *                   properties:
+   *                     user:
+   *                       $ref: '#/components/schemas/User'
+   *       401:
+   *         description: Не авторизован
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Error'
+   */
   // Получить профиль
   async getProfile(req, res, next) {
     try {
